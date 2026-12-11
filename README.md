@@ -4,7 +4,11 @@ Build your own battle robot in the garage, then smash it into other bots in the 
 
 ## ▶️ Play now
 
-**Play in your browser:** https://YOUR-USERNAME.github.io/Build-Your-Battlebots/
+**Play in your browser:** https://edmundszetouk.github.io/Build-Your-Battlebots/
+
+Or scan this with a phone or tablet camera:
+
+<img src="docs/qr-code.png" alt="QR code to play Build Your Battle Bots" width="160">
 
 (Or download `index.html` and double-click it. It works offline too.)
 
