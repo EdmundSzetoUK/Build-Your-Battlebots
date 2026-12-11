@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build Your Battle Bots – Game Guide</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;color:#1d2330;font-size:10.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:13mm 14mm 11mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+h1,h2,h3{font-weight:800;margin:0;line-height:1.15}
+h2{font-size:16pt;color:#14161b;margin:0 0 2.2mm;display:flex;align-items:center;gap:2.5mm}
+h2 .n{background:#ff7a1a;color:#fff;border-radius:50%;width:8mm;height:8mm;display:inline-grid;place-items:center;font-size:11pt;flex:none}
+h3{font-size:11.5pt;margin:0 0 1mm}
+p{margin:0 0 2.4mm}
+.muted{color:#5b6475}
+.shot{width:100%;display:block;border-radius:3mm;border:1mm solid #14161b;box-shadow:0 1mm 3mm rgba(0,0,0,.18)}
+.shot.h1{height:96mm;object-fit:cover;object-position:top}.shot.h2{height:78mm;object-fit:cover;object-position:top}.shot.h3{height:58mm;object-fit:cover;object-position:center}
+.cap{font-size:8.6pt;color:#5b6475;margin:1.4mm 0 0;text-align:center;font-style:italic}
+/* cover */
+.hero{background:linear-gradient(135deg,#1c2029,#2c3240);color:#fff;border-radius:5mm;padding:6.5mm 9mm 6.5mm;margin-bottom:4mm;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:3mm;background:repeating-linear-gradient(-45deg,#f2c230 0 4mm,#1b1d22 4mm 8mm)}
+.hero .kicker{font-size:9pt;letter-spacing:1.5pt;text-transform:uppercase;color:#ffd23f;font-weight:700;margin-bottom:1.5mm}
+.hero h1{font-size:30pt;letter-spacing:-.3pt}
+.hero h1 span{color:#ff7a1a}
+.hero .tag{font-size:12.5pt;margin-top:2.5mm;color:#dfe4ec;max-width:150mm}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3.5mm 0 4mm}
+.fact{background:#fff4ea;border:.5mm solid #ffd2ad;border-radius:3mm;padding:2.6mm 3mm;text-align:center}
+.fact b{display:block;font-size:13pt;color:#e2560b;font-weight:800}
+.fact span{font-size:8.6pt;color:#5b6475}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:4mm}
+.step{border:.5mm solid #e1e5ec;border-radius:3mm;padding:3mm 3.5mm;background:#f7f9fb}
+.step .ic{font-size:17pt;line-height:1}
+.step h3{margin-top:1.5mm}
+.step p{font-size:9.4pt;margin:0}
+/* two column bits */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6mm;align-items:start}
+.row.wide{grid-template-columns:1.15fr .85fr}
+table{width:100%;border-collapse:collapse;font-size:9.2pt}
+td,th{padding:1.1mm 2mm;border-bottom:.3mm solid #e1e5ec;vertical-align:top;text-align:left}
+th{background:#14161b;color:#fff;font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;background:#eef1f5;border-radius:10mm;padding:.6mm 2.4mm;margin:0 1mm 1.2mm 0;font-size:8.8pt;font-weight:600}
+.section{margin-bottom:4mm}
+.safe{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.tick{display:flex;gap:2.5mm;background:#eefaf3;border:.5mm solid #bfe9d0;border-radius:3mm;padding:2.6mm 3mm}
+.tick .ic{font-size:13pt;line-height:1.2;flex:none}
+.tick b{display:block;font-size:10pt}
+.tick span{font-size:9pt;color:#3d4655}
+.note{background:#f4f6f9;border-left:1.2mm solid #3fb6ff;border-radius:2mm;padding:2.6mm 3.5mm;font-size:9.2pt}
+.foot{position:absolute;left:14mm;right:14mm;bottom:7mm;font-size:8pt;color:#8a93a3;display:flex;justify-content:space-between;border-top:.3mm solid #e1e5ec;padding-top:2mm}
+kbd{font-family:inherit;font-size:8.4pt;font-weight:700;background:#eef1f5;border:.3mm solid #c9d0da;border-bottom-width:.8mm;border-radius:1mm;padding:0 1.3mm}
+
+/* cover */
+.cover{padding:0;background:#fff;color:#14161b;display:flex;flex-direction:column}
+.cover .band{height:3.5mm;flex:none;background:repeating-linear-gradient(-45deg,#f2c230 0 5mm,#1b1d22 5mm 10mm)}
+.cover .top{padding:12mm 14mm 4mm;text-align:center;position:relative;z-index:2}
+.cover .kick{display:inline-block;font-size:10pt;letter-spacing:2.5pt;text-transform:uppercase;color:#14161b;background:#ffd23f;font-weight:800;padding:1.2mm 4mm;border-radius:10mm;margin-bottom:5mm}
+.cover .t1{font-family:"Arial Black","Avenir Next",sans-serif;font-weight:900;font-size:40pt;line-height:1;letter-spacing:1pt;color:#14161b}
+.cover .t2{font-family:"Arial Black","Avenir Next",sans-serif;font-weight:900;font-size:60pt;line-height:1.02;color:#ff7a1a;letter-spacing:-.5pt;text-shadow:0 1.2mm 0 #ffd2ad;margin-top:1mm}
+.cover .sub{font-size:13.5pt;color:#4a5262;margin-top:4mm}
+.cover .art{position:relative;flex:none;height:140mm;margin-top:-2mm}
+.cover .art img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
+.cover .art:before,.cover .art:after{content:none;position:absolute;left:0;right:0;height:22mm;z-index:1}
+.cover .art:before{top:0;background:linear-gradient(#0f1116,rgba(15,17,22,0))}
+.cover .art:after{bottom:0;background:linear-gradient(rgba(15,17,22,0),#0f1116)}
+.cover .bottom{flex:1;padding:2mm 14mm 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm}
+.cover .chips{display:flex;gap:4mm}
+.cover .chip{background:#fff;border:.6mm solid #d5dae2;border-radius:4mm;padding:3mm 6mm;font-weight:800;font-size:13pt;display:flex;align-items:center;gap:2.5mm}
+.cover .chip i{font-style:normal;font-size:16pt}
+.cover .chip b{color:#ff7a1a;font-weight:900}
+.cover .info{font-size:11pt;color:#4a5262;letter-spacing:.3pt}
+.cover .info span{color:#e2560b;font-weight:800}
+.cover .guide{font-size:9pt;letter-spacing:3pt;text-transform:uppercase;color:#8a93a3;font-weight:700}
+
+.cover .play{display:flex;align-items:center;gap:5mm;border:.6mm solid #d5dae2;border-radius:4mm;padding:2.5mm 5mm 2.5mm 2.5mm}
+.cover .play img{width:27mm;height:27mm;display:block}
+.cover .play b{display:block;font-family:"Arial Black","Avenir Next",sans-serif;font-size:15pt;color:#14161b}
+.cover .play a{color:#e2560b;font-weight:700;font-size:10pt;text-decoration:none}
+.cover .play .info{margin-top:1.5mm;font-size:9.6pt}
+.howto{display:flex;align-items:center;gap:5mm;background:#f4f6f9;border-left:1.2mm solid #3fb6ff;border-radius:2mm;padding:3mm 4mm;font-size:9.6pt}
+.howto img{width:30mm;height:30mm;flex:none;background:#fff;border-radius:1.5mm}
+.howto a{color:#e2560b;font-weight:700;text-decoration:none}
+.howto p{margin:0 0 1.5mm}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="page cover">
+  <div class="band"></div>
+  <div class="top">
+    <div class="kick">A robot-building battle game</div>
+    <div class="t1">BUILD YOUR</div>
+    <div class="t2">BATTLE BOTS</div>
+    <div class="sub">Design it. Build it. Send it into the arena!</div>
+  </div>
+  <div class="art"><img src="screenshots/cover-art.jpg" alt="Cartoon battle bots clashing in the arena"></div>
+  <div class="bottom">
+    <div class="chips">
+      <div class="chip"><i>🔧</i><b>1</b> Build</div>
+      <div class="chip"><i>⚔️</i><b>2</b> Battle</div>
+      <div class="chip"><i>⭐</i><b>3</b> Upgrade</div>
+    </div>
+    <div class="play"><img src="qr-code.png" alt="QR code to play the game">
+      <div><b>Scan to play!</b><a href="https://edmundszetouk.github.io/Build-Your-Battlebots/">edmundszetouk.github.io/Build-Your-Battlebots/</a>
+      <div class="info"><span>Free</span> · For kids <span>6+</span> · <span>60+</span> robot parts · Any web browser</div></div></div>
+  </div>
+  <div class="band"></div>
+</section>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="hero">
+    <div class="kicker">A robot-building battle game</div>
+    <h1>Build Your <span>Battle Bots</span></h1>
+    <div class="tag">Design your own robot, pick its weapons and gadgets, then send it into the arena to battle other bots!</div>
+  </div>
+
+  <img class="shot h1" src="screenshots/battle.jpg" alt="A Tag Team battle in the Saw Alley arena">
+  <div class="cap">A Tag Team battle in the Saw Alley arena: two bots on each side, with buzz saws along the top wall.</div>
+
+  <div class="facts">
+    <div class="fact"><b>Kids 6+</b><span>Simple controls, cartoon robots</span></div>
+    <div class="fact"><b>1–2 players</b><span>Play alone or with a friend</span></div>
+    <div class="fact"><b>Free</b><span>No real money, ever</span></div>
+    <div class="fact"><b>Any browser</b><span>Computer, tablet or phone</span></div>
+  </div>
+
+  <h2>What is the game about?</h2>
+  <p>In <b>Build Your Battle Bots</b> you are a robot engineer. In the garage you build a battle bot from over <b>60 parts</b>: bodies, wheels, saws, hammers, flippers, lasers, paint colours and little helper bots. Then you take it to the arena and fight. Win battles to earn coins, unlock new parts and rank up from <i>Rookie</i> to <i>Ultimate</i>.</p>
+  <p>The game started as a drawing on paper. Its creator planned the garage, the parts bar and the arenas by hand, then built it into a real game.</p>
+
+  <div class="steps">
+    <div class="step"><div class="ic">🔧</div><h3>1. Build</h3><p>Choose a body, wheels, weapons, colour and gadgets. You see your bot change as you go.</p></div>
+    <div class="step"><div class="ic">⚔️</div><h3>2. Battle</h3><p>Pick a mode and an arena. Drive, hit and shoot, and watch out for saws and hammers!</p></div>
+    <div class="step"><div class="ic">⭐</div><h3>3. Upgrade</h3><p>Win coins and XP, finish missions, rank up and unlock even better parts.</p></div>
+  </div>
+  <div class="foot"><span>Build Your Battle Bots · Game Guide</span><span>2 / 4</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="section">
+    <h2><span class="n">1</span> The garage: build your bot</h2>
+    <img class="shot h2" src="screenshots/garage.jpg" alt="The garage, showing melee weapons and the bot preview">
+    <div class="cap">The garage. Click a part category, then a part. The preview on the right shows your bot and its stats.</div>
+  </div>
+
+  <div class="row wide section">
+    <div>
+      <table>
+        <tr><th>Part</th><th>Examples</th></tr>
+        <tr><td>🚙 Chassis</td><td>Box, Wedge, Tank, Dome, Speedster, Titan, Double Trouble (a weapon on each end!)</td></tr>
+        <tr><td>⚙️ Movement</td><td>Wheels, Tracks, Robo Legs, Hover Pads, Rocket Jets</td></tr>
+        <tr><td>🪚 Melee</td><td>Spinner, Hammer, Buzz Saw, Flipper, Chainsaw, Crusher Jaws, Axe, Flail</td></tr>
+        <tr><td>🎯 Range</td><td>Blaster, Flamethrower, Rockets, Laser, Freeze Ray</td></tr>
+        <tr><td>🎨 Colour</td><td>Red, Blue, Green, Gold, Rainbow and more</td></tr>
+        <tr><td>🧠 AI / Extra</td><td>Shield, Repair Kit, Turbo, Magnet, Smart AI Chip</td></tr>
+        <tr><td>🛸 Minibots</td><td>Drone, Fly Bot, Healer Drone, Mini Saw Bot, Bomb Bug</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Every part changes how you play</h3>
+      <p class="muted" style="font-size:9.6pt">A big Titan has lots of health but moves slowly. A Speedster is fast but fragile. A Flipper throws enemies into the air, an Electric Prod stuns them, and a Healer Drone keeps you going.</p>
+      <p class="muted" style="font-size:9.6pt">Players can own up to 6 bots, give each one a name, and try different ideas to see what wins.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <h2><span class="n">2</span> Choose how to battle</h2>
+      <img class="shot h3" src="screenshots/modes.jpg" alt="The battle mode menu">
+      <div class="cap">The battle mode menu.</div>
+    </div>
+    <div style="padding-top:8mm">
+      <p style="margin-bottom:1.2mm;font-size:9.8pt"><span class="pill">🏆 Tournament</span>Win 3 rounds in a row to be champion.</p>
+      <p style="margin-bottom:1.2mm;font-size:9.8pt"><span class="pill">🤖 Vs Bot</span>Practise against a computer bot.</p>
+      <p style="margin-bottom:1.2mm;font-size:9.8pt"><span class="pill">👫 Vs Friends</span>Two players on one keyboard or tablet.</p>
+      <p style="margin-bottom:1.2mm;font-size:9.8pt"><span class="pill">🌐 Online</span>A practice match against a player-style computer bot.</p>
+      <p style="font-size:9.4pt" class="muted">Every mode can be played <b>1 vs 1</b> or as a <b>Tag Team</b> (2 vs 2). There are <b>8 arenas</b> with hazards like slamming hammers, buzz saws, slippery ice, bouncy bumpers and hot lava.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Build Your Battle Bots · Game Guide</span><span>3 / 4</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <h2 style="margin-bottom:3.5mm">✅ Made to be safe and fun for children</h2>
+  <div class="safe section">
+    <div class="tick"><div class="ic">🤖</div><div><b>Cartoon robots only</b><span>No people, no blood. Defeated robots just pop in a puff of sparks and smoke.</span></div></div>
+    <div class="tick"><div class="ic">💰</div><div><b>No real money</b><span>Coins and cash are only earned by playing. There is nothing to buy.</span></div></div>
+    <div class="tick"><div class="ic">📺</div><div><b>No real ads</b><span>The "ads" are short pretend adverts made for the game (like "Robo-Oil"). They give free coins.</span></div></div>
+    <div class="tick"><div class="ic">🔒</div><div><b>No accounts, no chat</b><span>No sign-up, no personal details, and no talking to strangers.</span></div></div>
+    <div class="tick"><div class="ic">💾</div><div><b>Saves on your own device</b><span>Progress stays in the player's own browser. Nothing is uploaded.</span></div></div>
+    <div class="tick"><div class="ic">🔇</div><div><b>Sound you control</b><span>Music and sound effects each have their own on/off button.</span></div></div>
+  </div>
+
+  <div class="row wide section">
+    <div>
+      <h2><span class="n">3</span> Missions and ranks</h2>
+      <img class="shot" src="screenshots/missions.jpg" alt="The missions list">
+      <div class="cap">Missions give players goals and rewards.</div>
+    </div>
+    <div style="padding-top:9mm">
+      <h3>Good for growing minds</h3>
+      <p style="font-size:9.6pt">🧠 <b>Planning:</b> save coins to buy a part, or swap 5 coins for 1 cash.</p>
+      <p style="font-size:9.6pt">🔬 <b>Experimenting:</b> try new part combos and see what works.</p>
+      <p style="font-size:9.6pt">🎯 <b>Goals:</b> 10 missions and 7 ranks to work towards.</p>
+      <p style="font-size:9.6pt">👫 <b>Playing together:</b> Vs Friends and Tag Team are made for sharing.</p>
+    </div>
+  </div>
+
+  <h2>🎮 Controls</h2>
+  <table class="section">
+    <tr><th>Who</th><th>Move</th><th>Hit (melee)</th><th>Shoot</th><th>Pause</th></tr>
+    <tr><td>Playing alone</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</td><td><kbd>Space</kbd></td><td><kbd>F</kbd></td><td><kbd>Esc</kbd></td></tr>
+    <tr><td>Player 1 (Vs Friends)</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>F</kbd></td><td><kbd>G</kbd></td><td><kbd>Esc</kbd></td></tr>
+    <tr><td>Player 2 (Vs Friends)</td><td>Arrow keys</td><td><kbd>Enter</kbd></td><td><kbd>Right Shift</kbd></td><td><kbd>Esc</kbd></td></tr>
+    <tr><td>Phone or tablet</td><td>On-screen joystick</td><td>⚔ button</td><td>🎯 button</td><td>⏸ button</td></tr>
+  </table>
+
+  <div class="howto"><img src="qr-code.png" alt="QR code to play the game"><div>
+    <p><b>How to play:</b> scan the QR code with a phone or tablet camera, or type this link into any web browser:</p>
+    <p><a href="https://edmundszetouk.github.io/Build-Your-Battlebots/">https://edmundszetouk.github.io/Build-Your-Battlebots/</a></p>
+    <p style="margin:0">No download, install or sign-up needed. You can also open the <b>index.html</b> file to play offline.</p></div></div>
+  <div class="foot"><span>Build Your Battle Bots · Game Guide</span><span>4 / 4</span></div>
+</section>
+
+</body>
+</html>
