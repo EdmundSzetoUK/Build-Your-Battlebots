@@ -39,9 +39,27 @@ Play **1 vs 1** or **Tag Team (2 vs 2)** with a computer partner.
 
 ## 🏟️ Arenas
 
-The Box · Hammer Hall · Saw Alley · Pillar Park · Corner Chaos
+| Arena | Unlocks at | What's special |
+|---|---|---|
+| The Box | Rank I | Two flipper pads |
+| Hammer Hall | Rank I | Three slamming hammers, walls and spikes |
+| Saw Alley | Rank II | A row of buzz saws |
+| **Ice Rink** 🆕 | Rank II | A big slippery ice rink in the middle: bots slide around! (Hover Pads float over it.) |
+| Pillar Park | Rank III | Pillars to hide behind |
+| **Bumper Bowl** 🆕 | Rank III | Bouncy pinball bumpers that throw bots back (BOING!) |
+| Corner Chaos | Rank IV | Saw clusters in the corners |
+| **Lava Lake** 🆕 | Rank V | A lava river with two bridges. Lava burns, so cross carefully! |
 
-Watch out for slamming hammers, buzz saws, spikes and flipper pads!
+## 💥 Critical hits
+
+Sometimes a hit lands just right and does **double damage**! You'll see a big **CRITICAL!** pop-up, a star burst, a quick slow-motion moment and a special sound.
+
+| Attack | Chance of a critical hit |
+|---|---|
+| Big melee hits (8+ damage: hammer, axe, spinners, chainsaw…) | 10% |
+| Fast, small melee hits (saw, drill, prod…) | 5% |
+| Blaster, Laser, Freeze Ray | 8% |
+| Flamethrower, Scatter Blaster, Rockets | No critical hits |
 
 ## 🎮 Controls
 
