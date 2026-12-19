@@ -220,8 +220,8 @@ html.zoomfix,html.zoomfix body,html.zoomfix #battle,html.zoomfix #battle *{touch
 
 <script>
 // ================= DATA =================
-const ROMAN=['I','II','III','IV','V','VI','VII'];
-const RANKS=[{xp:0,name:'Rookie'},{xp:80,name:'Builder'},{xp:200,name:'Brawler'},{xp:400,name:'Champion'},{xp:700,name:'Legend'},{xp:1100,name:'Mega Legend'},{xp:1600,name:'Ultimate'}];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+const RANKS=[{xp:0,name:'Rookie'},{xp:80,name:'Builder'},{xp:200,name:'Brawler'},{xp:400,name:'Champion'},{xp:700,name:'Legend'},{xp:1100,name:'Mega Legend'},{xp:1600,name:'Ultimate'},{xp:1600,name:'Grand Champion',boss:true}]; // rank VIII: only by beating the Boss
 const CATS=[
  {id:'chassis',name:'Chassis',ic:'🚙',desc:'The body of your bot. Bigger bodies have more health but are slower.'},
  {id:'movement',name:'Movement',ic:'⚙️',desc:'How your bot moves around the arena.'},
@@ -361,6 +361,25 @@ const MISSIONS=[
  {id:'m10',name:'Win 10 battles',goal:10,key:'wins',reward:{cash:8}},
 ];
 const ENEMY_NAMES=['Crusher','Buzzkill','Tin Can','Sir Bolts','Gearzilla','Scrapper','Mr. Spanner','Chomp','Kaboom','Nutcracker','Razorback','Wobbles','Iron Ian','Sparky','Dent Maker','Clank'];
+// ---- the Boss (rank VIII challenge) ----
+const BOSS={name:'KING KRUSHER',size:2.4,hp1:1200,hp2:1800,spd:.62,mass:6,dmgMul:1,time:150,
+  spec:{name:'KING KRUSHER',chassis:'titan',movement:'tracks',melee:'hammer',range:'rocket',colour:'black',extra:'none',minibot:'none'}};
+const BOSS_ARENA={id:'throne',name:'Throne Room',rank:7,haz:[
+  {t:'saw',x:70,y:70,r:30},{t:'saw',x:890,y:70,r:30},{t:'saw',x:70,y:530,r:30},{t:'saw',x:890,y:530,r:30},
+  {t:'spikes',x:330,y:20,w:300,h:26},{t:'spikes',x:330,y:554,w:300,h:26}]};
+// ---- weapons can (very rarely) break in long battles ----
+const BREAK_CHANCE=.05; // 5% per weapon, rolled once per battle after the battle has gone on a long time
+function breakWeapon(b,k){
+  const id=k==='range'?b.spec.range:k==='back'?backOf(b.spec):b.spec.melee;if(id==='none')return;
+  const nm=part(k==='range'?'range':'melee',id).name;
+  b.spec=Object.assign({},b.spec);if(k==='back')b.spec.back='none';else b.spec[k]='none'; // copy, so the saved bot is not changed
+  (b.lost||(b.lost={}))[k]=true;
+  const a=b.a+(k==='back'?Math.PI:0),fx=b.x+Math.cos(a)*b.r,fy=b.y+Math.sin(a)*b.r;
+  for(let i=0;i<3;i++)B.debris.push({x:fx,y:fy,vx:Math.cos(a)*rnd(120,260)+rnd(-90,90),vy:Math.sin(a)*rnd(120,260)+rnd(-90,90),rot:rnd(0,6),spin:rnd(-12,12),w:rnd(10,22)*(b.size||1),h:rnd(6,10)*(b.size||1),life:1.8,max:1.8,col:i?'#8b93a0':'#c9ced6'});
+  sparks(fx,fy,18,'#ffb000');boom(fx,fy,.5);sfx('crunch');B.shake=Math.max(B.shake,8);
+  B.floats.push({x:b.x,y:b.y-b.r-34,txt:'💥 '+nm+(k==='range'?' fell off!':' broke!'),life:1.8,col:'#ff9a3c'});
+  if(b.ctrl!=='ai')buildTouch();
+}
 const ONLINE_NAMES=['xX_RoboKing_Xx','BoltMaster99','SawQueen','TurboTom','MegaMax07','Flip_Lord','ScrapHero','GearGamer'];
 
 // ================= SAVE =================
@@ -371,12 +390,12 @@ let S=defaults();
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);S=Object.assign(defaults(),d);S.stats=Object.assign(defaults().stats,d.stats||{});}}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 const owns=(c,id)=>S.owned.includes(c+':'+id);
-function rank(){let r=1;RANKS.forEach((k,i)=>{if(S.xp>=k.xp)r=i+1});return r;}
+function rank(){let r=1;RANKS.forEach((k,i)=>{if(k.boss?S.bossBeaten:S.xp>=k.xp)r=i+1});return r;}
 const bot=()=>S.bots[S.sel]||S.bots[0];
 
 // ================= HELPERS =================
 // ---- version: change this every time you upload a new version ----
-const VERSION='1.2',VERSION_DATE='19 Dec 2026';
+const VERSION='1.3',VERSION_DATE='19 Dec 2026';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -796,14 +815,14 @@ function closeModal(){$('#modal').classList.remove('show');}
 $('#btnTree').onclick=()=>{
   const r=rank();let h=`<div class="small">Win battles to earn XP. More XP = higher rank = more parts and arenas unlocked! You have <b>${S.xp} XP</b>.</div>`;
   RANKS.forEach((k,i)=>{const n=i+1;const unl=[];for(const c in P)for(const p of P[c])if(p.rank===n&&(p.cost||n>1))unl.push(p.name);ARENAS.forEach(A=>{if(A.rank===n)unl.push('🏟 '+A.name);});
-    h+=`<div class="row" style="${n<=r?'border-color:#3ddc84':''}"><div class="badge">${ROMAN[i]}</div><div class="grow"><b>${k.name}</b> <span class="small">${k.xp} XP</span><div class="small">${unl.length?'Unlocks: '+escapeHtml(unl.join(', ')):'Starting parts'}</div></div><div>${n<=r?'✅':'🔒'}</div></div>`;});
+    h+=`<div class="row" style="${n<=r?'border-color:#3ddc84':''}"><div class="badge">${ROMAN[i]}</div><div class="grow"><b>${k.name}</b> <span class="small">${k.boss?'Defeat the 👑 Boss':k.xp+' XP'}</span><div class="small">${k.boss?'The Grand Champion title and a 👑 crown for your bot':unl.length?'Unlocks: '+escapeHtml(unl.join(', ')):'Starting parts'}</div></div><div>${n<=r?'✅':'🔒'}</div></div>`;});
   modal('🌳 Rank Tree',h);
 };
 $('#btnBadge').onclick=()=>{
   const r=rank(),cur=RANKS[r-1],nx=RANKS[r];const st=S.stats;
-  const prog=nx?Math.round((S.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
+  const prog=nx&&!nx.boss?Math.round((S.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
   modal('Your Rank Badge',`<div class="row"><div class="badge" style="width:56px;height:64px;font-size:26px">${ROMAN[r-1]}</div><div class="grow"><div class="bung" style="font-size:20px">${cur.name}</div>
-    <div class="small">${S.xp} XP ${nx?`· ${nx.xp-S.xp} XP to rank ${ROMAN[r]} (${nx.name})`:'· MAX RANK!'}</div><div class="bar" style="margin-top:6px"><i style="width:${prog}%;background:#ffd23f"></i></div></div></div>
+    <div class="small">${S.xp} XP ${nx?(nx.boss?`· Defeat the 👑 Boss to become rank ${ROMAN[r]} (${nx.name})`:`· ${nx.xp-S.xp} XP to rank ${ROMAN[r]} (${nx.name})`):'· MAX RANK! 👑'}</div><div class="bar" style="margin-top:6px"><i style="width:${prog}%;background:#ffd23f"></i></div></div></div>
     <div class="row"><div class="grow">⚔ Battles: <b>${st.battles}</b> · 🏆 Wins: <b>${st.wins}</b> · 🤝 Tag wins: <b>${st.tagWins}</b> · 🥇 Tournaments: <b>${st.tourn}</b></div></div>`);
 };
 $('#btnStorage').onclick=openStorage;
@@ -869,10 +888,15 @@ function stepMode(){
     {id:'tournament',ic:'🏆',t:'Tournament',d:'Win 3 rounds in a row to be champion!'},
     {id:'online',ic:'🌐',t:'Online',d:'Fight a player-style bot. Bigger rewards!'},
     {id:'bot',ic:'🤖',t:'Vs Bot',d:'Practise against a computer bot.'},
-    {id:'friends',ic:'👫',t:'Vs Friends',d:'2 players on one keyboard.'}]),[{t:'Cancel'}]);
-  bindChoices(c=>{setup.mode=c;stepFormat();});
+    {id:'friends',ic:'👫',t:'Vs Friends',d:'2 players on one keyboard.'},
+    {id:'boss',ic:'👑',t:'BOSS',d:rank()>=7?(S.bossBeaten?'Beat King Krusher again!':'Defeat King Krusher to become rank VIII!'):'🔒 Unlocks at rank VII (Ultimate)',locked:rank()<7}]),[{t:'Cancel'}]);
+  bindChoices(c=>{if(c==='boss'&&rank()<7){sfx('error');toast('🔒 Reach rank VII (Ultimate) to challenge the Boss!');return;}setup.mode=c;stepFormat();});
 }
 function stepFormat(){
+  if(setup.mode==='boss'){modal('👑 Boss battle',choiceGrid([
+    {id:'1v1',ic:'🤖⚔👑',t:'1 vs Boss',d:'Just you against the giant Boss.'},
+    {id:'tag',ic:'🤖🤖⚔👑',t:'2 vs Boss',d:'You and a computer partner. The Boss gets extra health.'}]),[{t:'◀ Back',keep:1,fn:stepMode}]);
+    bindChoices(c=>{setup.tag=c==='tag';setup.p1=[];setup.p2=[];stepPick('p1');});return;}
   modal('Choose a format',choiceGrid([
     {id:'1v1',ic:'🤖⚔🤖',t:'1 vs 1',d:'One bot each.'},
     {id:'tag',ic:'🤖🤖⚔🤖🤖',t:'Tag Team',d:'2 vs 2. A computer partner helps you.'}]),[{t:'◀ Back',keep:1,fn:stepMode}]);
@@ -884,7 +908,7 @@ function stepPick(who){
   let h=`<div class="small">${need>1?'Pick 2 bots for your team (you can pick the same bot twice). The first one is yours to drive, the second is your computer partner.':'Pick the bot you will fight with.'}</div>
    <div class="slots">${Array.from({length:need},(_,i)=>`<div class="slot ${list[i]!=null?'full':''}">${list[i]!=null?escapeHtml(S.bots[list[i]].name):(i===0?'You':'Partner')}</div>`).join('')}<button class="btn" id="clrPick" style="padding:6px 10px">Clear</button></div>
    <div class="choices" id="pickGrid"></div>`;
-  const next=()=>{if(who==='p1'&&setup.mode==='friends')stepPick('p2');else stepArena();};
+  const next=()=>{if(who==='p1'&&setup.mode==='friends')stepPick('p2');else if(setup.mode==='boss'){setup.arena='throne';launchFromSetup();}else stepArena();};
   modal(title,h,[{t:'◀ Back',keep:1,fn:()=>who==='p2'?stepPick('p1'):stepFormat()},{t:'Next ▶',go:1,keep:1,disabled:list.length<need,fn:next}]);
   const g=$('#pickGrid');
   S.bots.forEach((b,i)=>{const e=document.createElement('button');e.className='choice'+(list.includes(i)?' on':'');e.innerHTML='<canvas style="width:120px;height:70px"></canvas><span class="ct"></span><span class="cd"></span>';
@@ -935,25 +959,29 @@ function makeBot(spec,team,ctrl,x,y,name,skill){
   const max=C.hp+(M.hp||0)+(spec.extra==='armour'?60:0);
   const b={spec,team,ctrl,x,y,vx:0,vy:0,a:team?Math.PI:0,hp:max,max,r:C.r,mass:C.mass+(M.mass||0),
     spd:M.spd*C.spdMul*(spec.extra==='turbo'?1.25:1),grip:M.grip,mcd:0,rcd:0,bcd:0,swing:0,bswing:0,stun:0,grabbedBy:null,grabT:0,grabTick:0,grabOff:0,flash:0,air:0,alive:true,name,skill,hz:{},inp:{x:0,y:0,m:false,s:false},stuck:0,unstick:0,side:1,aiT:0,wob:0,dmgAcc:0};
+  const late=B.cfg&&B.cfg.mode==='boss'?[70,140]:[45,82];
+  b.brk=['melee','range','back'].filter(k=>(k==='back'?backOf(spec):spec[k])!=='none').map(k=>({k,at:rnd(late[0],late[1]),done:false}));
   minisOf(spec).forEach((k,i)=>B.minis.push({kind:k,owner:b,team,x:x+rnd(-20,20),y:y+rnd(-20,20),vx:0,vy:0,a:b.a,hp:MINI[k].hp,r:MINI[k].r,respawn:0,cd:rnd(.3,1),idx:i,alive:true}));
   return b;
 }
 function startBattle(cfg){
   closeModal();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  const A=ARENAS.find(a=>a.id===cfg.arena)||ARENAS[0];
-  B={cfg,A,bots:[],minis:[],proj:[],parts:[],floats:[],zaps:[],bursts:[],slowmo:0,time:0,left:90,count:2.4,over:false,endT:0,shake:0,paused:false,fx:{}};
+  const A=cfg.mode==='boss'?BOSS_ARENA:(ARENAS.find(a=>a.id===cfg.arena)||ARENAS[0]);
+  B={cfg,A,bots:[],minis:[],proj:[],parts:[],floats:[],zaps:[],bursts:[],debris:[],slowmo:0,time:0,left:90,count:2.4,over:false,endT:0,shake:0,paused:false,fx:{}};
   const n=cfg.tag?2:1,ys=cfg.tag?[210,390]:[300];
   const diff=cfg.mode==='tournament'?cfg.round:cfg.mode==='online'?2:1;
   for(let i=0;i<n;i++){const spec=S.bots[cfg.p1[i]]||bot();B.bots.push(makeBot(spec,0,i===0?'p1':'ai',150,ys[i],i===0?(cfg.mode==='friends'?'P1 ':'')+spec.name:spec.name+' (partner)',.75));}
-  for(let i=0;i<n;i++){
+  if(cfg.mode==='boss'){B.left=BOSS.time;const k=makeBot(BOSS.spec,1,'ai',790,300,'👑 '+BOSS.name,.95);
+    k.boss=true;k.size=BOSS.size;k.r=Math.round(k.r*BOSS.size);k.max=k.hp=cfg.tag?BOSS.hp2:BOSS.hp1;k.spd*=BOSS.spd;k.mass*=BOSS.mass;k.dmgMul=BOSS.dmgMul;B.bots.push(k);}
+  else for(let i=0;i<n;i++){
     let spec,ctrl='ai',name,skill=.35+diff*.18;
     if(cfg.mode==='friends'){spec=S.bots[cfg.p2[i]]||bot();ctrl=i===0?'p2':'ai';name=(i===0?'P2 ':'')+spec.name+(i?' (partner)':'');skill=.75;}
     else{if(!cfg.enemies)cfg.enemies=[];if(!cfg.enemies[i])cfg.enemies[i]=genEnemy(diff);spec=cfg.enemies[i];name=cfg.mode==='online'&&i===0?cfg.onlineName:spec.name;if(i>0&&B.bots.some(o=>o.name===name))name+=' Jr.';}
     B.bots.push(makeBot(spec,1,ctrl,810,ys[i],name,skill));
   }
   $('#battle').classList.add('show');document.documentElement.classList.add('battling');resetZoom();fitCanvas();buildHud();buildTouch();setMusic('battle');
-  const modeTxt={tournament:`🏆 Tournament – Round ${cfg.round} of 3`,online:'🌐 Online match (practice bot – real online needs a game server)',bot:'🤖 Vs Bot',friends:'👫 Vs Friends'}[cfg.mode];
-  $('#btitle').textContent=modeTxt+(cfg.tag?' · Tag Team':' · 1 vs 1')+' · '+A.name;
+  const modeTxt={boss:'👑 BOSS BATTLE – defeat King Krusher to become rank VIII!',tournament:`🏆 Tournament – Round ${cfg.round} of 3`,online:'🌐 Online match (practice bot – real online needs a game server)',bot:'🤖 Vs Bot',friends:'👫 Vs Friends'}[cfg.mode];
+  $('#btitle').textContent=modeTxt+(cfg.mode==='boss'?(cfg.tag?' · 2 vs Boss':' · 1 vs Boss'):(cfg.tag?' · Tag Team':' · 1 vs 1'))+' · '+A.name;
   $('#bkeys').innerHTML=cfg.mode==='friends'
     ?'<b>P1:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>F</kbd> melee · <kbd>G</kbd> shoot &nbsp;&nbsp; <b>P2:</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> or <kbd>.</kbd> melee · <kbd>Right Shift</kbd> or <kbd>/</kbd> shoot · <kbd>Esc</kbd> pause'
     :'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move · <kbd>Space</kbd> or <kbd>J</kbd> melee · <kbd>F</kbd> or <kbd>K</kbd> shoot · <kbd>Esc</kbd> pause';
@@ -1098,17 +1126,17 @@ function doMelee(b,back=false){
   if(back)b.bswing=1;else b.swing=1;let hit=false;
   const tip=(b.spec.chassis==='double'?b.r*1.1:b.r)-b.r;
   for(const e of B.bots){if(!e.alive||e.team===b.team)continue;const dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy)||1;
-    if(d<=b.r+e.r+M.reach+tip&&Math.abs(angDiff(Math.atan2(dy,dx),face))<M.arc+(b.ctrl!=='ai'?.35:0)){
-      let dmg=M.dmg;if(M.ram){const sp=Math.hypot(b.vx,b.vy);dmg=Math.round(M.dmg*(1+2*Math.min(1,sp/200)));}
+    if(d<=b.r+e.r+M.reach*(b.size||1)+tip&&Math.abs(angDiff(Math.atan2(dy,dx),face))<M.arc+(b.ctrl!=='ai'?.35:0)){
+      let dmg=M.dmg;if(M.ram){const sp=Math.hypot(b.vx,b.vy);dmg=Math.round(M.dmg*(1+2*Math.min(1,sp/200)));}dmg*=(b.dmgMul||1);
       const crit=rollCrit('melee',dmg);if(crit)dmg*=CRIT_MULT;
       hit=true;hurt(e,dmg,b,true,crit);if(b.spec.extra==='vampire'&&b.alive)b.hp=Math.min(b.max,b.hp+dmg*.3);
       const EC=part('chassis',e.spec.chassis);
       const k=M.knock/e.mass*(EC.halfKnock?.5:1);e.vx+=Math.cos(face)*k*.6+dx/d*k*.4;e.vy+=Math.sin(face)*k*.6+dy/d*k*.4;
       const up=M.flip?.75:(M.pop||M.lift||0);
-      if(up){if(EC.noFlip){if(B.time>(e.nfT||0)){e.nfT=B.time+1.5;B.floats.push({x:e.x,y:e.y-40,txt:"Can't flip me!",life:1,col:'#9aa3b2'});}}
+      if(up){if(EC.noFlip||e.boss){if(B.time>(e.nfT||0)){e.nfT=B.time+1.5;B.floats.push({x:e.x,y:e.y-40,txt:"Can't flip me!",life:1,col:'#9aa3b2'});}}
         else{e.air=Math.max(e.air,up);if(!e.grabbedBy)B.floats.push({x:e.x,y:e.y-40,txt:M.flip?'FLIPPED!':M.lift?'LIFTED!':'POP!',life:.9,col:'#3fb6ff'});}}
-      if(M.stun){e.stun=Math.max(e.stun,M.stun);B.floats.push({x:e.x,y:e.y-44,txt:'STUNNED!',life:1,col:'#8ff3ff'});B.zaps.push({x1:b.x+Math.cos(face)*(b.r+24),y1:b.y+Math.sin(face)*(b.r+24),x2:e.x,y2:e.y,life:.2});}
-      if(M.grab&&!e.grabbedBy&&e.air<=0){e.grabbedBy=b;e.grabT=M.grab;e.grabTick=.3;e.grabOff=back?Math.PI:0;B.floats.push({x:e.x,y:e.y-44,txt:'GRABBED!',life:1,col:'#ff7a1a'});}
+      if(M.stun){e.stun=Math.max(e.stun,M.stun*(e.boss?.4:1));B.floats.push({x:e.x,y:e.y-44,txt:'STUNNED!',life:1,col:'#8ff3ff'});B.zaps.push({x1:b.x+Math.cos(face)*(b.r+24),y1:b.y+Math.sin(face)*(b.r+24),x2:e.x,y2:e.y,life:.2});}
+      if(M.grab&&!e.grabbedBy&&e.air<=0&&!e.boss){e.grabbedBy=b;e.grabT=M.grab;e.grabTick=.3;e.grabOff=back?Math.PI:0;B.floats.push({x:e.x,y:e.y-44,txt:'GRABBED!',life:1,col:'#ff7a1a'});}
       if(['hammer','mega','axe','hspin'].includes(M.id))B.shake=Math.max(B.shake,M.id==='axe'?10:7);
       sparks(b.x+Math.cos(face)*(b.r+10),b.y+Math.sin(face)*(b.r+10),M.id==='saw'||M.id==='chainsaw'?4:10,M.id==='prod'?'#8ff3ff':'#ffd23f');}}
   for(const m of B.minis){if(!m.alive||m.team===b.team)continue;const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<=b.r+m.r+M.reach+4&&Math.abs(angDiff(Math.atan2(m.y-b.y,m.x-b.x),face))<M.arc+.5){hit=true;hurtMini(m,M.dmg);}}
@@ -1155,7 +1183,7 @@ function hazards(b,dt){
     else if(h.t==='bumper'){const dx=b.x-h.x,dy=b.y-h.y,d=Math.hypot(dx,dy)||1;if(d<b.r+h.r+2){const nx=dx/d,ny=dy/d;b.x=h.x+nx*(b.r+h.r+2);b.y=h.y+ny*(b.r+h.r+2);
         const push=Math.max(460,Math.hypot(b.vx,b.vy)*1.2);b.vx=nx*push;b.vy=ny*push;B.fx['bump'+i]=B.time;sfx('boing');
         if(B.time>cd){b.hz[i]=B.time+.3;hurt(b,2,null);B.floats.push({x:h.x,y:h.y-h.r-14,txt:'BOING!',life:.7,col:'#ff4d5e'});}}}
-    else if(h.t==='flipper'){const {ph,id}=hazPhase(h,B.time);if(ph<.08&&b.x>h.x&&b.x<h.x+h.w&&b.y>h.y&&b.y<h.y+h.h&&b.hz[i]!==id){b.hz[i]=id;b.air=.9;hurt(b,5,null);sfx('flip');
+    else if(h.t==='flipper'&&!b.boss){const {ph,id}=hazPhase(h,B.time);if(ph<.08&&b.x>h.x&&b.x<h.x+h.w&&b.y>h.y&&b.y<h.y+h.h&&b.hz[i]!==id){b.hz[i]=id;b.air=.9;hurt(b,5,null);sfx('flip');
       const a=Math.atan2(H/2-b.y,W/2-b.x)+rnd(-.8,.8);b.vx=Math.cos(a)*520;b.vy=Math.sin(a)*520;B.floats.push({x:b.x,y:b.y-40,txt:'WHEEE!',life:1,col:'#3fb6ff'});}}
   }
 }
@@ -1199,9 +1227,10 @@ function update(dt){
     if(live&&b.air<=0&&!held){const M=part('melee',b.spec.melee),R=part('range',b.spec.range),BK=part('melee',backOf(b.spec));
       if(b.inp.m&&b.mcd<=0&&M.id!=='none'){doMelee(b);b.mcd=M.cd;}
       if(b.inp.m&&b.bcd<=0&&BK.id!=='none'){doMelee(b,true);b.bcd=BK.cd;}
-      if(b.inp.s&&b.rcd<=0&&R.id!=='none'){fire(b);b.rcd=R.cd;}
-      if(b.ctrl!=='ai'){const miss=(b.inp.s&&R.id==='none')?'No range weapon! Buy one in Range 🎯':(b.inp.m&&M.id==='none'&&BK.id==='none')?'No melee weapon! Buy one in Melee 🪚':null;
+      if(b.inp.s&&b.rcd<=0&&R.id!=='none'){const n0=B.proj.length;fire(b);if(b.dmgMul)for(let q=n0;q<B.proj.length;q++)B.proj[q].dmg*=b.dmgMul;b.rcd=R.cd;}
+      if(b.ctrl!=='ai'){const lost=b.lost||{};const miss=(b.inp.s&&R.id==='none')?(lost.range?'Your range weapon fell off! Keep fighting! 💪':'No range weapon! Buy one in Range 🎯'):(b.inp.m&&M.id==='none'&&BK.id==='none')?(lost.melee||lost.back?'Your melee weapon broke! Try ramming! 💪':'No melee weapon! Buy one in Melee 🪚'):null;
         if(miss&&B.time>(b.hintT||0)){b.hintT=B.time+2.5;B.floats.push({x:b.x,y:b.y-b.r-34,txt:miss,life:1.6,col:'#ffffff'});sfx('error');}}}
+    if(live&&b.brk){const el=(B.cfg.mode==='boss'?BOSS.time:90)-B.left;for(const w of b.brk)if(!w.done&&el>=w.at){w.done=true;if(Math.random()<BREAK_CHANCE)breakWeapon(b,w.k);}}
     if(b.spec.extra==='repair'&&live)b.hp=Math.min(b.max,b.hp+5*dt);
     if(b.spec.extra==='magnet'&&live)for(const e of B.bots){if(!e.alive||e.team===b.team||e.air>0)continue;const dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy);if(d<190&&d>b.r+e.r+2){const f=(20+90*(1-d/190))*dt/e.mass;e.x+=dx/d*f;e.y+=dy/d*f;}}
     if(b.spec.movement==='jets'&&Math.hypot(b.vx,b.vy)>60&&Math.random()<.5)B.parts.push({x:b.x-Math.cos(b.a)*b.r,y:b.y-Math.sin(b.a)*b.r,vx:rnd(-20,20),vy:rnd(-20,20),life:.3,max:.3,col:'#ff8a00',sz:3});
@@ -1229,11 +1258,12 @@ function update(dt){
   for(const f of B.floats){f.y-=30*dt;f.life-=dt;}B.floats=B.floats.filter(f=>f.life>0);
   for(const z of B.zaps)z.life-=dt;B.zaps=B.zaps.filter(z=>z.life>0);
   for(const u of B.bursts)u.life-=dt;B.bursts=B.bursts.filter(u=>u.life>0);
+  for(const d of B.debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=1-2.2*dt;d.vy*=1-2.2*dt;d.spin*=1-1.5*dt;d.rot+=d.spin*dt;d.life-=dt;}B.debris=B.debris.filter(d=>d.life>0);
   B.shake=Math.max(0,B.shake-dt*30);
   // end check
   if(!B.over){const a0=B.bots.some(b=>b.team===0&&b.alive),a1=B.bots.some(b=>b.team===1&&b.alive);
     if(!a0||!a1||B.left<=0){B.over=true;B.endT=0;
-      if(a0&&!a1)B.winner=0;else if(a1&&!a0)B.winner=1;else{const f=t=>B.bots.filter(b=>b.team===t).reduce((s,b)=>s+b.hp/b.max,0);const f0=f(0),f1=f(1);B.winner=Math.abs(f0-f1)<.01?-1:f0>f1?0:1;}}}
+      if(a0&&!a1)B.winner=0;else if(a1&&!a0)B.winner=1;else if(B.cfg.mode==='boss')B.winner=1;else{const f=t=>B.bots.filter(b=>b.team===t).reduce((s,b)=>s+b.hp/b.max,0);const f0=f(0),f1=f(1);B.winner=Math.abs(f0-f1)<.01?-1:f0>f1?0:1;}}}
   else{B.endT+=dt;if(B.endT>1.6&&!B.resultShown){B.resultShown=true;showResult();}}
 }
 function render(){
@@ -1242,10 +1272,11 @@ function render(){
   drawArena(c,B.A,B.time);
   for(const m of B.minis)if(m.alive&&GROUND_MINI.includes(m.kind))drawMini(c,m.kind,m.x,m.y,m.a,B.time,cols(m.owner.spec.colour,B.time));
   const order=[...B.bots].sort((a,b)=>(a.air>0)-(b.air>0));
-  for(const b of order){if(!b.alive){c.save();c.globalAlpha=.6;c.fillStyle='#111';c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();c.restore();drawBot(c,b.spec,b.x,b.y,b.a,1,0,{alpha:.35});continue;}
+  for(const b of order){if(!b.alive){c.save();c.globalAlpha=.6;c.fillStyle='#111';c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();c.restore();drawBot(c,b.spec,b.x,b.y,b.a,b.size||1,0,{alpha:.35});continue;}
     const s=b.air>0?1+Math.sin(Math.min(1,b.air/.9)*Math.PI)*.45:1;
     const ring=b.team===0?'rgba(63,182,255,.8)':'rgba(255,77,94,.8)';
-    drawBot(c,b.spec,b.x,b.y,b.a,s,B.time,{swing:b.swing,bswing:b.bswing,flash:b.flash,ring});
+    drawBot(c,b.spec,b.x,b.y,b.a,s*(b.size||1),B.time,{swing:b.swing,bswing:b.bswing,flash:b.flash,ring});
+    if(b.boss||(b.ctrl==='p1'&&rank()===8)){const big=b.boss?34:18;c.font=big+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('👑',b.x,b.y-b.r*s-(b.boss?34:24)+Math.sin(B.time*3)*2);c.textBaseline='alphabetic';}
     if(b.slow>0){c.strokeStyle='rgba(160,230,255,.8)';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,b.r+5,0,7);c.stroke();}
     if(b.stun>0){c.font='14px sans-serif';c.textAlign='center';for(let i=0;i<3;i++){const aa=B.time*6+i*2.1;c.fillText('⚡',b.x+Math.cos(aa)*16,b.y-b.r-6+Math.sin(aa)*5);}}
     const bw=46,by=b.y-b.r*s-20;c.fillStyle='#000a';c.fillRect(b.x-bw/2-1,by-1,bw+2,7);c.fillStyle=b.team?'#ff4d5e':'#3ddc84';c.fillRect(b.x-bw/2,by,bw*b.hp/b.max,5);
@@ -1258,6 +1289,7 @@ function render(){
     else{c.fillStyle=p.type==='mini'?'#ff9ad5':p.type==='pellet'?'#ffb35c':'#ffe066';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}}
   for(const m of B.minis)if(m.alive&&!GROUND_MINI.includes(m.kind))drawMini(c,m.kind,m.x,m.y,m.a,B.time,cols(m.owner.spec.colour,B.time));
   for(const z of B.zaps){c.strokeStyle='#8ff3ff';c.lineWidth=2.5;c.beginPath();c.moveTo(z.x1,z.y1);for(let i=1;i<6;i++){const k=i/6;c.lineTo(z.x1+(z.x2-z.x1)*k+rnd(-6,6),z.y1+(z.y2-z.y1)*k+rnd(-6,6));}c.lineTo(z.x2,z.y2);c.stroke();}
+  for(const d of B.debris){c.save();c.globalAlpha=Math.min(1,d.life/d.max*2);c.translate(d.x,d.y);c.rotate(d.rot);c.fillStyle=d.col;c.strokeStyle='#2b2f36';c.lineWidth=2;rr(c,-d.w/2,-d.h/2,d.w,d.h,2);c.fill();c.stroke();c.fillStyle='#555';c.beginPath();c.arc(-d.w/2+4,0,1.8,0,7);c.fill();c.restore();}
   for(const u of B.bursts){const k=1-u.life/u.max,R=u.r+14+k*70;c.save();c.translate(u.x,u.y);c.rotate(k*.6);c.globalAlpha=1-k;
     c.fillStyle='#fff3a0';c.beginPath();for(let i=0;i<24;i++){const a=i/24*Math.PI*2,rr=i%2?R*.55:R;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();
     c.strokeStyle='#ff3b3b';c.lineWidth=5*(1-k)+1;c.beginPath();c.arc(0,0,R*.8,0,7);c.stroke();c.restore();}
@@ -1276,22 +1308,24 @@ function loop(ts){const dt=Math.min(.033,(ts-lastTs)/1000||0);lastTs=ts;if(B){zo
 
 function showResult(){
   const cfg=B.cfg,w=B.winner,won=w===0,draw=w===-1;let coins=0,cash=0,xp=0;
-  const R={bot:[25,0,40,8,0,15],online:[40,1,60,10,0,20],tournament:[20*cfg.round,cfg.round===3?5:0,40+10*cfg.round,10,0,15],friends:[10,0,10,10,0,10]}[cfg.mode];
+  const R={boss:[500,50,300,30,0,40],bot:[25,0,40,8,0,15],online:[40,1,60,10,0,20],tournament:[20*cfg.round,cfg.round===3?5:0,40+10*cfg.round,10,0,15],friends:[10,0,10,10,0,10]}[cfg.mode];
   if(won||cfg.mode==='friends'){[coins,cash,xp]=R;}else if(draw){coins=Math.round(R[0]/2);xp=Math.round(R[2]/2);}else{[coins,cash,xp]=R.slice(3);}
-  if(cfg.tag){coins=Math.round(coins*1.3);xp=Math.round(xp*1.3);}
-  const before=rank();S.coins+=coins;S.cash+=cash;S.xp+=xp;S.stats.battles++;
+  if(cfg.tag&&cfg.mode!=='boss'){coins=Math.round(coins*1.3);xp=Math.round(xp*1.3);}
+  const before=rank();if(cfg.mode==='boss'&&won){S.bossBeaten=true;S.stats.bossWins=(S.stats.bossWins||0)+1;}S.coins+=coins;S.cash+=cash;S.xp+=xp;S.stats.battles++;
   if(won&&cfg.mode!=='friends'){S.stats.wins++;if(cfg.tag)S.stats.tagWins++;if(cfg.mode==='online')S.stats.onlineWins++;if(cfg.mode==='tournament'&&cfg.round===3)S.stats.tourn++;}
   save();const after=rank();sfx(draw?'coins':(won||cfg.mode==='friends')?'win':'lose');if(after>before)setTimeout(()=>sfx('rankup'),700);
   let title=draw?'🤝 Draw!':cfg.mode==='friends'?(won?'🏆 Player 1 wins!':'🏆 Player 2 wins!'):won?'🏆 Victory!':'💥 Defeated';
   if(cfg.mode==='tournament'&&won)title=cfg.round===3?'👑 TOURNAMENT CHAMPION!':`🏆 Round ${cfg.round} won!`;
-  let h=`<div class="row"><div class="grow"><b>Rewards</b><div class="small">${B.A.name}${cfg.tag?' · Tag Team bonus x1.3':''}</div></div><div style="font-weight:900;font-size:18px">${curIcon('coins')} +${coins} ${cash?curIcon('cash')+' +'+cash:''} · ⭐ +${xp} XP</div></div>`;
+  if(cfg.mode==='boss')title=won?'👑 BOSS DEFEATED!':'💥 King Krusher wins!';
+  let h=`<div class="row"><div class="grow"><b>Rewards</b><div class="small">${B.A.name}${cfg.tag&&cfg.mode!=='boss'?' · Tag Team bonus x1.3':''}</div></div><div style="font-weight:900;font-size:18px">${curIcon('coins')} +${coins} ${cash?curIcon('cash')+' +'+cash:''} · ⭐ +${xp} XP</div></div>`;
   if(after>before){const unl=[];for(const c in P)for(const p of P[c])if(p.rank>before&&p.rank<=after)unl.push(p.name);ARENAS.forEach(A=>{if(A.rank>before&&A.rank<=after)unl.push('🏟 '+A.name);});
-    h+=`<div class="row" style="border-color:#ffd23f"><div class="badge" style="width:44px;height:50px;font-size:20px">${ROMAN[after-1]}</div><div class="grow"><div class="bung">Rank up! ${RANKS[after-1].name}</div><div class="small">Unlocked: ${escapeHtml(unl.join(', ')||'more stuff')}</div></div></div>`;}
+    h+=`<div class="row" style="border-color:#ffd23f"><div class="badge" style="width:44px;height:50px;font-size:20px">${ROMAN[after-1]}</div><div class="grow"><div class="bung">Rank up! ${RANKS[after-1].name}</div><div class="small">${RANKS[after-1].boss?'You are officially a GRAND CHAMPION! Your bot now wears a 👑 in battle.':'Unlocked: '+escapeHtml(unl.join(', ')||'more stuff')}</div></div></div>`;}
   if(claimableMissions().length)h+=`<div class="row"><div class="grow">❗ You have a mission reward to claim!</div></div>`;
   const btns=[{t:'🏠 Garage',fn:endBattleScreen}];
   if(cfg.mode==='tournament'&&won&&cfg.round<3)btns.push({t:`Next round ▶ (${cfg.round+1}/3)`,go:1,fn:()=>{startBattle(Object.assign({},cfg,{round:cfg.round+1,enemies:null}));}});
   else btns.push({t:'🔁 Rematch',go:1,fn:()=>{startBattle(Object.assign({},cfg,{round:1,enemies:cfg.mode==='tournament'?null:cfg.enemies}));}});
   if(cfg.mode==='tournament'&&!won)h+='<div class="small">Knocked out of the tournament. Upgrade your bot and try again!</div>';
+  if(cfg.mode==='boss'&&!won)h+='<div class="small">'+(B.left<=0?'Time ran out! You have to destroy the Boss to win.':'The Boss was too strong this time.')+' Upgrade your bot, or bring a partner, and try again!</div>';
   modal(title,h,btns);
 }
 

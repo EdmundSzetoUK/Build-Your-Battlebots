@@ -41,6 +41,15 @@ Pick parts in the garage and watch your bot change:
 
 Play **1 vs 1** or **Tag Team (2 vs 2)** with a computer partner.
 
+## 👑 Boss battle
+
+Reach **rank VII (Ultimate)** to unlock the **BOSS** mode. Fight **King Krusher**, a giant Titan about **2.4× bigger** than a normal bot, in the **Throne Room**.
+
+- Choose **1 vs Boss** (just you) or **2 vs Boss** (you and a computer partner; the Boss gets more health).
+- The Boss has a huge hammer and rockets, can't be flipped or grabbed, and shakes off stuns quickly.
+- You must **destroy** the Boss within 2½ minutes. If time runs out, the Boss wins.
+- Win to become **rank VIII: Grand Champion**. This is the only way to reach it! You also get 500 coins, 50 cash, 300 XP, and a 👑 crown on your bot in every battle.
+
 ## 🏟️ Arenas
 
 | Arena | Unlocks at | What's special |
@@ -65,6 +74,10 @@ Sometimes a hit lands just right and does **double damage**! You'll see a big **
 | Blaster, Laser, Freeze Ray | 8% |
 | Flamethrower, Scatter Blaster, Rockets | No critical hits |
 
+## 🔧 Weapons can break!
+
+In a **long battle**, weapons sometimes wear out. After about 45 seconds of fighting (70 seconds in a Boss battle), each weapon has a small **5% chance** to break once. A broken melee weapon snaps off, and a range weapon like the Blaster or Rockets falls off the bot, with flying pieces and a 💥 message. This can happen to any bot, even the Boss! It only lasts for that battle: your bot is fixed again in the garage.
+
 ## 🎮 Controls
 
 | | Move | Hit (melee) | Shoot | Pause |
@@ -80,6 +93,7 @@ Hold the hit button near an enemy and your bot turns to face it automatically.
 
 - Win battles to earn **coins**, **cash** and **XP**. 5 coins = 1 cash.
 - Earn XP to rank up from **I (Rookie)** to **VII (Ultimate)** and unlock more parts and arenas.
+- Beat the 👑 Boss to reach the top rank: **VIII (Grand Champion)**.
 - Complete **missions** (the ❗ button) for extra rewards.
 - Watch pretend ads in **📺 Ads & Shop** for free coins.
 
@@ -99,6 +113,7 @@ You can see which version you're playing at the bottom of the garage screen, or 
 
 | Version | Date | What's new |
 |---|---|---|
+| 1.3 | 19 Dec 2026 | 👑 Boss battle against King Krusher and the new rank VIII (Grand Champion). Weapons can now rarely break in long battles. |
 | 1.2 | 19 Dec 2026 | Fixed the iPad screen zooming in when using the joystick and attack button together. Added the version number. |
 | 1.1 | 9 Dec 2026 | Critical hits, plus 3 new arenas: Ice Rink, Bumper Bowl and Lava Lake |
 | 1.0 | Dec 2026 | First version: garage, 60+ parts, 4 battle modes, 5 arenas, missions, ranks, sound and music |
