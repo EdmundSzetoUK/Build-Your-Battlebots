@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Build Your Battle Bots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -943,7 +943,7 @@ function startBattle(cfg){
     else{if(!cfg.enemies)cfg.enemies=[];if(!cfg.enemies[i])cfg.enemies[i]=genEnemy(diff);spec=cfg.enemies[i];name=cfg.mode==='online'&&i===0?cfg.onlineName:spec.name;if(i>0&&B.bots.some(o=>o.name===name))name+=' Jr.';}
     B.bots.push(makeBot(spec,1,ctrl,810,ys[i],name,skill));
   }
-  $('#battle').classList.add('show');fitCanvas();buildHud();buildTouch();setMusic('battle');
+  $('#battle').classList.add('show');resetZoom();fitCanvas();buildHud();buildTouch();setMusic('battle');
   const modeTxt={tournament:`🏆 Tournament – Round ${cfg.round} of 3`,online:'🌐 Online match (practice bot – real online needs a game server)',bot:'🤖 Vs Bot',friends:'👫 Vs Friends'}[cfg.mode];
   $('#btitle').textContent=modeTxt+(cfg.tag?' · Tag Team':' · 1 vs 1')+' · '+A.name;
   $('#bkeys').innerHTML=cfg.mode==='friends'
@@ -964,12 +964,26 @@ window.addEventListener('keydown',e=>{keys[e.code]=true;if(B){if(['Space','Arrow
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 $('#pauseBtn').onclick=()=>togglePause();
-function togglePause(){if(!B||B.over)return;B.paused=!B.paused;
+function togglePause(){if(!B||B.over)return;resetZoom();B.paused=!B.paused;
   if(B.paused)modal('⏸ Paused','<div class="small">Take a break!</div>',[{t:touchOn()?'📱 Touch controls: ON':'📱 Touch controls: OFF',keep:1,fn:()=>{S.touch=!touchOn();save();buildTouch();fitCanvas();B.paused=false;togglePause();}},{t:'🏳 Quit battle',fn:()=>{endBattleScreen();}},{t:'▶ Resume',go:1,fn:()=>{B.paused=false;}}]);else closeModal();}
-function endBattleScreen(){B=null;buildTouch();setMusic('garage');$('#battle').classList.remove('show');renderAll();}
+function endBattleScreen(){resetZoom();B=null;buildTouch();setMusic('garage');$('#battle').classList.remove('show');renderAll();}
 
 // ================= TOUCH CONTROLS =================
 const TS={p1:{x:0,y:0,m:false,s:false},p2:{x:0,y:0,m:false,s:false}};
+// ---- stop iPad/iPhone Safari zooming during battles ----
+// Holding the joystick and a button together looks like a pinch to Safari, and Safari ignores
+// user-scalable=no, so block pinch/double-tap ourselves and snap the zoom back if it happens.
+const inBattle=()=>!!B&&$('#battle').classList.contains('show');
+const VP_BASE='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+function resetZoom(){const vv=window.visualViewport,m=document.getElementById('vp');if(!m||(vv&&vv.scale<=1.01))return;
+  m.setAttribute('content',VP_BASE+',minimum-scale=1');setTimeout(()=>{m.setAttribute('content',VP_BASE);if(B)fitCanvas();},150);}
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{if(inBattle())e.preventDefault();},{passive:false}));
+document.addEventListener('touchstart',e=>{if(inBattle()&&e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',e=>{if(inBattle())e.preventDefault();},{passive:false});
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{const now=Date.now();if(inBattle()&&now-lastTouchEnd<350&&!e.target.closest('button'))e.preventDefault();lastTouchEnd=now;},{passive:false});
+document.addEventListener('dblclick',e=>{if(inBattle())e.preventDefault();});
+let zoomT=0;if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(zoomT);zoomT=setTimeout(()=>{if(inBattle())resetZoom();},250);});
 const autoTouch=()=>navigator.maxTouchPoints>0||('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 const touchOn=()=>S.touch!=null?S.touch:autoTouch();
 function buildTouch(){
