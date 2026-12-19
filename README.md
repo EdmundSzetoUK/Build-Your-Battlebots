@@ -92,3 +92,13 @@ Your progress is saved in your own browser.
 ---
 
 Made by me, designed on paper first and built with help from Claude. Have fun! 🤖
+
+## 🏷️ Version history
+
+You can see which version you're playing at the bottom of the garage screen, or in the **Pause** menu during a battle.
+
+| Version | Date | What's new |
+|---|---|---|
+| 1.2 | 19 Dec 2026 | Fixed the iPad screen zooming in when using the joystick and attack button together. Added the version number. |
+| 1.1 | 9 Dec 2026 | Critical hits, plus 3 new arenas: Ice Rink, Bumper Bowl and Lava Lake |
+| 1.0 | Dec 2026 | First version: garage, 60+ parts, 4 battle modes, 5 arenas, missions, ranks, sound and music |

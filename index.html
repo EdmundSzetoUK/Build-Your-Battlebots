@@ -84,6 +84,7 @@ aside#prev{background:var(--panel);border:2px solid var(--line);border-radius:12
 .arena.locked canvas{filter:grayscale(1) brightness(.5)}
 .arena .lockt{position:absolute;top:36px;left:0;right:0;text-align:center;font-family:Bungee;font-size:14px}
 footer{text-align:center;font-family:Bungee;color:var(--dim);font-size:18px;padding:4px}
+#ver{font-family:Nunito,sans-serif;font-weight:800;font-size:12px;opacity:.7;margin-top:2px}
 /* modal */
 #modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;padding:16px}
 #modal.show{display:grid}
@@ -133,6 +134,11 @@ kbd{background:#333a47;border:1px solid #556;border-bottom-width:3px;border-radi
 #bkeys{font-size:13px;color:var(--dim);margin-top:6px;text-align:center}
 #bBtns{position:absolute;top:0;right:0;display:flex;gap:6px;z-index:3}
 #battle{touch-action:none;-webkit-user-select:none;user-select:none}
+html.battling,html.battling body{touch-action:none;overflow:hidden;overscroll-behavior:none;height:100%}
+#battle *{touch-action:none}
+html.zoomfix,html.zoomfix body,html.zoomfix #battle,html.zoomfix #battle *{touch-action:pinch-zoom}
+#zoomMsg{display:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:#14161bee;border:3px solid #ffd23f;border-radius:16px;padding:16px 22px;color:#fff;font-weight:900;font-size:20px;text-align:center;pointer-events:none}
+#zoomMsg.show{display:block}
 #touch{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}
 #touch.show{display:block}
 .tpad{position:absolute;bottom:18px;display:flex;align-items:flex-end;gap:14px}
@@ -195,7 +201,7 @@ kbd{background:#333a47;border:1px solid #556;border-bottom-width:3px;border-radi
     <button class="bigbtn" id="btnBattle">⚔ Battle</button>
     <div class="arenas" id="arenas"></div>
   </section>
-  <footer>Build your battlebots! Select to battle</footer>
+  <footer>Build your battlebots! Select to battle<div id="ver"></div></footer>
 </div>
 
 <div id="battle">
@@ -206,7 +212,7 @@ kbd{background:#333a47;border:1px solid #556;border-bottom-width:3px;border-radi
   </div>
   <div id="cvWrap"><canvas id="bcv"></canvas><div id="bBtns"><button class="btn musbtn" onclick="toggleMusic()">🎵</button><button class="btn sndbtn" onclick="toggleSound()">🔊</button><button class="btn" id="pauseBtn">⏸ Pause</button></div></div>
   <div id="bkeys"></div>
-  <div id="touch"></div>
+  <div id="touch"></div><div id="zoomMsg">👐 Pinch out with two fingers<br>to zoom back to normal</div>
 </div>
 
 <div id="modal"><div class="mbox"><h2 id="mTitle"></h2><div class="mbody" id="mBody"></div><div class="mbtns" id="mBtns"></div></div></div>
@@ -369,6 +375,8 @@ function rank(){let r=1;RANKS.forEach((k,i)=>{if(S.xp>=k.xp)r=i+1});return r;}
 const bot=()=>S.bots[S.sel]||S.bots[0];
 
 // ================= HELPERS =================
+// ---- version: change this every time you upload a new version ----
+const VERSION='1.2',VERSION_DATE='19 Dec 2026';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -943,7 +951,7 @@ function startBattle(cfg){
     else{if(!cfg.enemies)cfg.enemies=[];if(!cfg.enemies[i])cfg.enemies[i]=genEnemy(diff);spec=cfg.enemies[i];name=cfg.mode==='online'&&i===0?cfg.onlineName:spec.name;if(i>0&&B.bots.some(o=>o.name===name))name+=' Jr.';}
     B.bots.push(makeBot(spec,1,ctrl,810,ys[i],name,skill));
   }
-  $('#battle').classList.add('show');resetZoom();fitCanvas();buildHud();buildTouch();setMusic('battle');
+  $('#battle').classList.add('show');document.documentElement.classList.add('battling');resetZoom();fitCanvas();buildHud();buildTouch();setMusic('battle');
   const modeTxt={tournament:`🏆 Tournament – Round ${cfg.round} of 3`,online:'🌐 Online match (practice bot – real online needs a game server)',bot:'🤖 Vs Bot',friends:'👫 Vs Friends'}[cfg.mode];
   $('#btitle').textContent=modeTxt+(cfg.tag?' · Tag Team':' · 1 vs 1')+' · '+A.name;
   $('#bkeys').innerHTML=cfg.mode==='friends'
@@ -965,25 +973,38 @@ window.addEventListener('keyup',e=>{keys[e.code]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 $('#pauseBtn').onclick=()=>togglePause();
 function togglePause(){if(!B||B.over)return;resetZoom();B.paused=!B.paused;
-  if(B.paused)modal('⏸ Paused','<div class="small">Take a break!</div>',[{t:touchOn()?'📱 Touch controls: ON':'📱 Touch controls: OFF',keep:1,fn:()=>{S.touch=!touchOn();save();buildTouch();fitCanvas();B.paused=false;togglePause();}},{t:'🏳 Quit battle',fn:()=>{endBattleScreen();}},{t:'▶ Resume',go:1,fn:()=>{B.paused=false;}}]);else closeModal();}
-function endBattleScreen(){resetZoom();B=null;buildTouch();setMusic('garage');$('#battle').classList.remove('show');renderAll();}
+  if(B.paused)modal('⏸ Paused','<div class="small">Take a break!</div><div class="small" style="opacity:.6;margin-top:6px">Version '+VERSION+' · '+VERSION_DATE+'</div>',[{t:touchOn()?'📱 Touch controls: ON':'📱 Touch controls: OFF',keep:1,fn:()=>{S.touch=!touchOn();save();buildTouch();fitCanvas();B.paused=false;togglePause();}},{t:'🏳 Quit battle',fn:()=>{endBattleScreen();}},{t:'▶ Resume',go:1,fn:()=>{B.paused=false;}}]);else closeModal();}
+function endBattleScreen(){resetZoom();document.documentElement.classList.remove('battling','zoomfix');$('#zoomMsg').classList.remove('show');zoomSeen=0;B=null;buildTouch();setMusic('garage');$('#battle').classList.remove('show');renderAll();}
 
 // ================= TOUCH CONTROLS =================
 const TS={p1:{x:0,y:0,m:false,s:false},p2:{x:0,y:0,m:false,s:false}};
 // ---- stop iPad/iPhone Safari zooming during battles ----
 // Holding the joystick and a button together looks like a pinch to Safari, and Safari ignores
-// user-scalable=no, so block pinch/double-tap ourselves and snap the zoom back if it happens.
+// user-scalable=no. So: (1) block every touch gesture on the battle screen, (2) if the page zooms
+// anyway, try to snap it back, and (3) if that fails, pause and let the player pinch back out.
 const inBattle=()=>!!B&&$('#battle').classList.contains('show');
+const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.02;
 const VP_BASE='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
-function resetZoom(){const vv=window.visualViewport,m=document.getElementById('vp');if(!m||(vv&&vv.scale<=1.01))return;
-  m.setAttribute('content',VP_BASE+',minimum-scale=1');setTimeout(()=>{m.setAttribute('content',VP_BASE);if(B)fitCanvas();},150);}
-['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{if(inBattle())e.preventDefault();},{passive:false}));
-document.addEventListener('touchstart',e=>{if(inBattle()&&e.touches.length>1)e.preventDefault();},{passive:false});
-document.addEventListener('touchmove',e=>{if(inBattle())e.preventDefault();},{passive:false});
+function resetZoom(){const m=document.getElementById('vp');if(!m||!zoomed())return;
+  m.setAttribute('content','width=device-width,initial-scale=1.0001,maximum-scale=1.0001,user-scalable=no');
+  setTimeout(()=>{m.setAttribute('content',VP_BASE);if(B)fitCanvas();},150);}
+const recovering=()=>document.documentElement.classList.contains('zoomfix');
+const blockGestures=()=>inBattle()&&!recovering();
+const opt={passive:false,capture:true};
+['gesturestart','gesturechange','gestureend'].forEach(ev=>window.addEventListener(ev,e=>{if(blockGestures())e.preventDefault();},opt));
+window.addEventListener('touchstart',e=>{if(!blockGestures())return;
+  const t=e.target.closest?e.target:e.target.parentElement;if(e.touches.length>1||(t&&t.closest('#battle')&&!t.closest('#bBtns')))e.preventDefault();},opt);
+window.addEventListener('touchmove',e=>{if(blockGestures())e.preventDefault();},opt);
 let lastTouchEnd=0;
-document.addEventListener('touchend',e=>{const now=Date.now();if(inBattle()&&now-lastTouchEnd<350&&!e.target.closest('button'))e.preventDefault();lastTouchEnd=now;},{passive:false});
+window.addEventListener('touchend',e=>{const now=Date.now();const t=e.target.closest?e.target:e.target.parentElement;if(blockGestures()&&now-lastTouchEnd<350&&t&&t.closest('#battle')&&!t.closest('#bBtns'))e.preventDefault();lastTouchEnd=now;},opt);
 document.addEventListener('dblclick',e=>{if(inBattle())e.preventDefault();});
-let zoomT=0;if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(zoomT);zoomT=setTimeout(()=>{if(inBattle())resetZoom();},250);});
+let zoomSeen=0;
+function zoomWatch(){ // runs every frame during a battle
+  const z=zoomed(),msg=$('#zoomMsg');
+  if(z){if(!zoomSeen){zoomSeen=performance.now();resetZoom();}
+    else if(!recovering()&&performance.now()-zoomSeen>700){document.documentElement.classList.add('zoomfix');if(B&&!B.paused){B.paused=true;B.zoomPaused=true;}msg.classList.add('show');}}
+  else if(zoomSeen){zoomSeen=0;if(recovering()){document.documentElement.classList.remove('zoomfix');msg.classList.remove('show');if(B&&B.zoomPaused){B.zoomPaused=false;B.paused=false;}fitCanvas();}}
+}
 const autoTouch=()=>navigator.maxTouchPoints>0||('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 const touchOn=()=>S.touch!=null?S.touch:autoTouch();
 function buildTouch(){
@@ -1251,7 +1272,7 @@ function render(){
   c.restore();
 }
 let lastTs=0;
-function loop(ts){const dt=Math.min(.033,(ts-lastTs)/1000||0);lastTs=ts;if(B){if(!B.paused)update(dt);if(B)render();if(B)updHud();}requestAnimationFrame(loop);}
+function loop(ts){const dt=Math.min(.033,(ts-lastTs)/1000||0);lastTs=ts;if(B){zoomWatch();if(!B.paused)update(dt);if(B)render();if(B)updHud();}requestAnimationFrame(loop);}
 
 function showResult(){
   const cfg=B.cfg,w=B.winner,won=w===0,draw=w===-1;let coins=0,cash=0,xp=0;
@@ -1276,7 +1297,7 @@ function showResult(){
 
 // ================= START =================
 renderAll();updSoundBtns();document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.sndbtn,.musbtn'))sfx('click');},true);
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>musicStart(),{once:true,capture:true}));requestAnimationFrame(prevLoop);requestAnimationFrame(loop);
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>musicStart(),{once:true,capture:true}));$('#ver').textContent='Version '+VERSION+' · '+VERSION_DATE;requestAnimationFrame(prevLoop);requestAnimationFrame(loop);
 </script>
 </body>
 </html>
